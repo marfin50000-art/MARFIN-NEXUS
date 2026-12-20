@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARFIN NEXUS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#0c0718;color:white;
+ font-family:Arial,sans-serif;display:flex;
+ align-items:center;justify-content:center;padding:20px
+}
+.card{
+ width:100%;max-width:390px;background:#19102b;
+ border:1px solid #49316b;border-radius:20px;
+ padding:25px;box-shadow:0 15px 50px #0008
+}
+.logo{text-align:center;font-size:28px;font-weight:bold;color:#bd8aff}
+.sub{text-align:center;color:#aaa;font-size:12px;margin:8px 0 28px}
+h3{font-size:15px;margin-bottom:8px}
+input{
+ width:100%;padding:14px;margin:8px 0 17px;
+ border:1px solid #49316b;border-radius:10px;
+ background:#0e0919;color:white;font-size:14px
+}
+button{
+ width:100%;padding:15px;border:0;border-radius:10px;
+ background:linear-gradient(90deg,#813bda,#c14dff);
+ color:white;font-weight:bold;font-size:15px
+}
+#result{text-align:center;margin-top:18px;font-size:13px;color:#d6baff}
+.footer{text-align:center;color:#777;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="logo">✦ MARFIN NEXUS</div>
+ <div class="sub">ULTIMATE LICENSE CONTROL SYSTEM</div>
+
+ <h3>LICENSE ACTIVATION</h3>
+ <input id="key" placeholder="Masukkan License Key">
+ <input id="device" placeholder="Masukkan Device ID">
+
+ <button onclick="activate()">AKTIVASI SEKARANG</button>
+ <div id="result">Silakan masukkan key lisensi Anda.</div>
+
+ <div class="footer">MARFIN NEXUS © 2026</div>
+</div>
+<script>
+async function activate(){
+ const key=document.getElementById('key').value.trim();
+ const device=document.getElementById('device').value.trim();
+ const result=document.getElementById('result');
+
+ if(!key||!device){
+  result.textContent='Key dan Device ID wajib diisi.';
+  return;
+ }
+ result.textContent='Memeriksa lisensi...';
+
+ try{
+  const response=await fetch('/api/activate',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({key,device})
+  });
+  const data=await response.json();
+  result.textContent=data.message||
+   (data.ok?'Aktivasi berhasil!':'Aktivasi gagal.');
+ }catch(e){
+  result.textContent='Server belum terhubung. Coba lagi nanti.';
+ }
+}
+</script>
+</body>
+</html>

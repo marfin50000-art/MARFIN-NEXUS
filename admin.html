@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MARFIN NEXUS ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0718;color:white;font-family:Arial;padding:20px}
+main{max-width:650px;margin:auto}
+.card{background:#19102b;border:1px solid #49316b;border-radius:15px;padding:20px;margin:15px 0}
+h1{color:#bd8aff;text-align:center}
+input,select{width:100%;padding:13px;margin:7px 0 15px;background:#0e0919;color:white;border:1px solid #49316b;border-radius:8px}
+button{padding:12px;border:0;border-radius:8px;background:#9145df;color:white;font-weight:bold;cursor:pointer;margin:4px}
+.full{width:100%}
+small{color:#aaa}
+.item{padding:13px 0;border-bottom:1px solid #49316b;overflow-wrap:anywhere}
+#app{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>✦ MARFIN NEXUS</h1>
+<p style="text-align:center;color:#aaa">ULTIMATE LICENSE CONTROL</p>
+
+<section id="login" class="card">
+<h3>LOGIN ADMIN</h3>
+<input id="token" type="password" placeholder="ADMIN TOKEN">
+<button class="full" onclick="login()">MASUK</button>
+<div id="loginMsg"></div>
+</section>
+
+<section id="app">
+<div class="card">
+<h3>GENERATE KEY</h3>
+<label>Masa aktif</label>
+<select id="days">
+<option value="1">1 Hari</option>
+<option value="2">2 Hari</option>
+<option value="3">3 Hari</option>
+<option value="4">4 Hari</option>
+<option value="5">5 Hari</option>
+<option value="6">6 Hari</option>
+<option value="7">7 Hari</option>
+<option value="8">8 Hari</option>
+<option value="9">9 Hari</option>
+<option value="10">10 Hari</option>
+<option value="11">11 Hari</option>
+<option value="12">12 Hari</option>
+<option value="13">13 Hari</option>
+<option value="14">14 Hari</option>
+<option value="15">15 Hari</option>
+<option value="16">16 Hari</option>
+<option value="17">17 Hari</option>
+<option value="18">18 Hari</option>
+<option value="19">19 Hari</option>
+<option value="20">20 Hari</option>
+<option value="21">21 Hari</option>
+<option value="22">22 Hari</option>
+<option value="23">23 Hari</option>
+<option value="24">24 Hari</option>
+<option value="25">25 Hari</option>
+<option value="permanent">Permanen</option>
+</select>
+<label>Maksimal pengguna dalam 1 key</label>
+<input id="maxUsers" type="number" min="1" max="999" value="2">
+<button class="full" onclick="generate()">GENERATE KEY</button>
+<div id="generated"></div>
+</div>
+
+<div class="card">
+<h3>DAFTAR KEY</h3>
+<button onclick="loadKeys()">REFRESH</button>
+<div id="keys">Belum dimuat.</div>
+</div>
+<button onclick="logout()">LOGOUT</button>
+</section>
+</main>
+
+<script>
+let adminToken="";
+async function api(path,body,method="POST"){
+ const r=await fetch(path,{
+  method,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+adminToken
+  },
+  ...(body?{body:JSON.stringify(body)}:{})
+ });
+ return await r.json();
+}
+async function login(){
+ adminToken=document.getElementById("token").value.trim();
+ const r=await api("/api/admin/keys",null,"GET");
+ if(r.ok){
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  loadKeys();
+ }else{
+  document.getElementById("loginMsg").textContent=r.message||"Login gagal";
+ }
+}
+async function generate(){
+ const days=document.getElementById("days").value;
+ const maxUsers=Number(document.getElementById("maxUsers").value);
+ const r=await api("/api/admin/generate",{
+  days:days==="permanent"?"permanent":Number(days),
+  maxUsers
+ });
+ document.getElementById("generated").textContent=
+  r.ok?"KEY: "+r.license.key:r.message||"Gagal membuat key";
+ if(r.ok)loadKeys();
+}
+async function loadKeys(){
+ const r=await api("/api/admin/keys",null,"GET");
+ const box=document.getElementById("keys");
+ if(!r.ok){box.textContent=r.message||"Gagal memuat key";return;}
+ box.innerHTML="";
+ for(const k of r.licenses){
+  const div=document.createElement("div");
+  div.className="item";
+  const title=document.createElement("b");
+  title.textContent=k.key;
+  const info=document.createElement("p");
+  info.textContent="Pengguna: "+k.currentUsers+"/"+k.maxUsers+
+   " | Status: "+k.status+
+   " | Durasi: "+(k.days==="permanent"?"Permanen":k.days+" hari");
+  div.append(title,info);
+  for(const [action,label] of [
+   ["block","BLOKIR"],["unblock","AKTIFKAN"],
+   ["reset","RESET PENGGUNA"],["delete","HAPUS"]
+  ]){
+   const btn=document.createElement("button");
+   btn.textContent=label;
+   btn.onclick=()=>decision(k.key,action);
+   div.appendChild(btn);
+  }
+  box.appendChild(div);
+ }
+}
+async function decision(key,action){
+ if(!confirm("Lanjutkan tindakan "+action+" untuk "+key+"?"))return;
+ const r=await api("/api/admin/decision",{key,action});
+ alert(r.message||"Selesai");
+ loadKeys();
+}
+function logout(){
+ adminToken="";
+ document.getElementById("token").value="";
+ document.getElementById("app").style.display="none";
+ document.getElementById("login").style.display="block";
+}
+</script>
+</body>
+</html>
